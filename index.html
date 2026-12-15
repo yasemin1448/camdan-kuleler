@@ -1,1 +1,60 @@
-
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camdan Kuleler</title>
+<style>
+  body{margin:0;background:#000;font-family:Georgia,serif}
+  #sahne{position:relative;height:100vh;overflow:hidden;background:linear-gradient(#101830,#3a3048)}
+  .kisi{position:absolute;bottom:180px;width:90px;transition:left 2s linear;text-align:center;color:#fff}
+  .kisi i{display:block;margin:auto;background:var(--renk)}
+  .bas{width:56px;height:56px;border-radius:50%}
+  .govde{width:90px;height:150px;border-radius:45px 45px 8px 8px}
+  .yuruyor{animation:adim .4s infinite alternate}
+  @keyframes adim{to{transform:translateY(-10px)}}
+  #kutu{position:absolute;left:5%;right:5%;bottom:20px;min-height:110px;padding:16px;background:#000c;color:#eee;font-size:20px;border-radius:10px}
+  #baslat{position:absolute;top:20px;left:20px;font-size:18px;padding:10px 20px}
+</style>
+</head>
+<body>
+<div id="sahne">
+  <div class="kisi" id="defne" style="left:-120px;--renk:#c9a560"><i class="bas"></i><i class="govde"></i>Defne</div>
+  <div class="kisi" id="sahika" style="left:110%;--renk:#8c1f30"><i class="bas"></i><i class="govde"></i>Şahika</div>
+  <div id="kutu">Yalı. Cenaze günü.</div>
+  <button id="baslat">Başlat</button>
+</div>
+<script>
+const sahne = [
+  {kim:"sahika", git:"65%"},
+  {kim:"sahika", soz:"Nermin Hanım, evin anahtarlarını bana verin."},
+  {kim:"defne",  git:"15%"},
+  {kim:"defne",  soz:"Babam daha toprağa verilmedi."},
+  {kim:"sahika", soz:"Ev sahipsiz kalmaz, Defne."},
+  {kim:"defne",  git:"35%"},
+  {kim:"defne",  soz:"Kalmadı zaten. Ben buradayım."}
+];
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+async function oynat(){
+  baslat.style.display = "none";
+  for (const adim of sahne){
+    const k = document.getElementById(adim.kim);
+    if (adim.git){
+      k.classList.add("yuruyor");
+      k.style.left = adim.git;
+      await bekle(2000);
+      k.classList.remove("yuruyor");
+    } else {
+      const ad = adim.kim === "defne" ? "DEFNE: " : "ŞAHİKA: ";
+      for (let i = 1; i <= adim.soz.length; i++){
+        kutu.textContent = ad + adim.soz.slice(0, i);
+        await bekle(45);
+      }
+      await bekle(1500);
+    }
+  }
+}
+baslat.onclick = oynat;
+</script>
+</body>
+</html>
