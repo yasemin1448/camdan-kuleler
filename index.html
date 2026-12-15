@@ -5,56 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camdan Kuleler</title>
 <style>
-  body{margin:0;background:#000;font-family:Georgia,serif}
-  #sahne{position:relative;height:100vh;overflow:hidden;background:linear-gradient(#101830,#3a3048)}
-  .kisi{position:absolute;bottom:180px;width:90px;transition:left 2s linear;text-align:center;color:#fff}
-  .kisi i{display:block;margin:auto;background:var(--renk)}
-  .bas{width:56px;height:56px;border-radius:50%}
-  .govde{width:90px;height:150px;border-radius:45px 45px 8px 8px}
-  .yuruyor{animation:adim .4s infinite alternate}
-  @keyframes adim{to{transform:translateY(-10px)}}
-  #kutu{position:absolute;left:5%;right:5%;bottom:20px;min-height:110px;padding:16px;background:#000c;color:#eee;font-size:20px;border-radius:10px}
-  #baslat{position:absolute;top:20px;left:20px;font-size:18px;padding:10px 20px}
+  body{margin:0;background:#000;text-align:center}
+  canvas{display:block;margin:auto;height:90vh;max-width:100%;object-fit:contain}
+  button{font-size:18px;padding:8px 18px;margin:1vh 6px}
 </style>
 </head>
 <body>
-<div id="sahne">
-  <div class="kisi" id="defne" style="left:-120px;--renk:#c9a560"><i class="bas"></i><i class="govde"></i>Defne</div>
-  <div class="kisi" id="sahika" style="left:110%;--renk:#8c1f30"><i class="bas"></i><i class="govde"></i>Şahika</div>
-  <div id="kutu">Yalı. Cenaze günü.</div>
-  <button id="baslat">Başlat</button>
-</div>
+<canvas id="c" width="1080" height="1920"></canvas>
+<button id="oynat">Oynat</button>
+<button id="kaydet">Videoyu kaydet</button>
 <script>
-const sahne = [
-  {kim:"sahika", git:"65%"},
+const c = document.getElementById("c"), x = c.getContext("2d");
+
+const KISILER = {
+  defne:  {ad:"DEFNE",  bas:-250, sac:"#6b3a22", kiyafet:"#e8d3a8", ten:"#f6d2b8", renk:"#9a6b12"},
+  karan:  {ad:"KARAN",  bas:1330, sac:"#231c1c", kiyafet:"#23345c", ten:"#e6b793", renk:"#23345c"},
+  sahika: {ad:"ŞAHİKA", bas:1330, sac:"#17121a", kiyafet:"#14604a", ten:"#f0c6aa", renk:"#9b1c31"}
+};
+
+// Yeni replik eklemek için bu listeye satır ekleyin
+const SAHNE = [
+  {kim:"sahika", git:830},
   {kim:"sahika", soz:"Nermin Hanım, evin anahtarlarını bana verin."},
-  {kim:"defne",  git:"15%"},
+  {kim:"defne",  git:250},
   {kim:"defne",  soz:"Babam daha toprağa verilmedi."},
   {kim:"sahika", soz:"Ev sahipsiz kalmaz, Defne."},
-  {kim:"defne",  git:"35%"},
-  {kim:"defne",  soz:"Kalmadı zaten. Ben buradayım."}
+  {kim:"defne",  soz:"Kalmadı zaten. Ben buradayım."},
+  {kim:"karan",  git:540},
+  {kim:"karan",  soz:"Başınız sağ olsun. Ben holdingin yeni CEO'suyum."},
+  {kim:"defne",  soz:"Seni kim atadı?"},
+  {kim:"sahika", soz:"Ben."},
+  {kim:"karan",  soz:"Üstelik tanışıyoruz, Defne Hanım. Siz hatırlamıyorsunuz."}
 ];
-const bekle = ms => new Promise(r => setTimeout(r, ms));
-async function oynat(){
-  baslat.style.display = "none";
-  for (const adim of sahne){
-    const k = document.getElementById(adim.kim);
-    if (adim.git){
-      k.classList.add("yuruyor");
-      k.style.left = adim.git;
-      await bekle(2000);
-      k.classList.remove("yuruyor");
-    } else {
-      const ad = adim.kim === "defne" ? "DEFNE: " : "ŞAHİKA: ";
-      for (let i = 1; i <= adim.soz.length; i++){
-        kutu.textContent = ad + adim.soz.slice(0, i);
-        await bekle(45);
-      }
-      await bekle(1500);
-    }
-  }
+
+let zaman = 2.5;
+for (const a of SAHNE){
+  a.t = zaman;
+  a.sure = a.git !== undefined ? 2 : a.soz.length * 0.05 + 1.8;
+  zaman += a.sure;
 }
-baslat.onclick = oynat;
-</script>
-</body>
-</html>
+const SON = zaman;
+
+function sekil(dolgu, ciz){
+  x.beginPath(); ciz();
+  x.fillStyle = dolgu; x.fill();
+  x.lineWidth = 7; x.strokeStyle = "#1b1420"; x.stroke();
+}
+const oval = (renk,cx,cy,rx,ry) => sekil(renk, () => x.ellipse(cx,cy,rx,ry,0,0,7));
+const kutu = (renk,px,py,w,h,r) => sekil(renk, () => x.roundRect(px,py,w,h,r));
+const cokgen = (renk,n) => sekil(renk, () => { n.forEach(p => x.lineTo(p[0],p[1])); x.closePath(); });
+function cizgi(renk,kalin,x1,y1,x2,y2){
+  x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2,y2);
+  x.lineWidth = kalin; x.strokeStyle = renk; x.lineCap = "round"; x.stroke();
+}
+function yazi(m,px,py,boyut,renk){
+  x.font = "bold " + boyut + "px Georgia"; x.fillStyle = renk;
+  x.textAlign = "center"; x.fillText(m,px,py);
+}
+
+function arkaPlan(){
+  x.fillStyle = "#5b4a63"; x.fillRect(0,0,1080,1920);
+  x.fillStyle = "#3b2a24"; x.fillRect(0,1500,1080,420);
+  for (let i=0;i<8;i++) cizgi("#2a1d19",5, 0,1540+i*55, 1080,1540+i*55);
+  // Boğaz manzaralı pencere
